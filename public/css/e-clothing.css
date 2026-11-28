@@ -906,3 +906,21 @@ a {
   .relation-badge { white-space:normal; }
   .linked-products { justify-content:flex-end; }
 }
+
+
+/* JavaScript product catalog filters and category assignment tools */
+.product-filter-panel { display:grid; grid-template-columns: minmax(210px, 2fr) repeat(4, minmax(120px, 1fr)); gap:12px; padding:17px 20px; border-bottom:1px solid #f1eadf; background:#fffdf8; }
+.filter-field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.filter-field label { color:#71644f; font-size:11px; font-weight:700; }
+.filter-field input, .filter-field select { width:100%; min-width:0; min-height:38px; padding:8px 10px; border:1px solid #e6dccb; border-radius:8px; background:#fff; color:#37332c; font:inherit; font-size:12px; }
+.filter-field input:focus, .filter-field select:focus { border-color:#e8b83f; outline:3px solid rgba(255,201,40,.18); }
+.filter-actions { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.filter-result-count { margin:0; color:#8a641c; font-size:12px; font-weight:700; }
+.filter-empty-cell { padding:30px 16px !important; color:#817867; text-align:center; }
+[data-filter-empty][hidden], [data-product-row][hidden], [data-assignment-item][hidden] { display:none !important; }
+.assignment-tools { display:flex; flex-direction:column; gap:12px; }
+.assignment-search-field { max-width:440px; }
+.assignment-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.assignment-toolbar .field-help { margin:0; }
+@media (max-width:1000px) { .product-filter-panel { grid-template-columns:repeat(3,minmax(0,1fr)); } .filter-search-field { grid-column:span 2; } }
+@media (max-width:680px) { .product-filter-panel { grid-template-columns:repeat(2,minmax(0,1fr)); padding:14px; } .filter-search-field { grid-column:1 / -1; } .filter-actions { align-items:flex-start; flex-direction:column; } .filter-actions .button { width:100%; } .assignment-toolbar { align-items:flex-start; flex-direction:column; } .assignment-toolbar .row-actions { width:100%; flex-wrap:wrap; } }

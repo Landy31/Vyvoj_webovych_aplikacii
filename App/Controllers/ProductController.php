@@ -20,8 +20,9 @@ class ProductController extends BaseController
     public function index(Request $request): Response
     {
         $products = Product::getAll(orderBy: '`id` DESC');
+        $categories = Category::getAll(orderBy: '`name` ASC');
         // The view resolves each product's related Category using the ORM.
-        return $this->html(['products' => $products]);
+        return $this->html(['products' => $products, 'categories' => $categories]);
     }
 
     public function add(Request $request): Response

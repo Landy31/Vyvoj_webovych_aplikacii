@@ -40,5 +40,6 @@
         <?= $contentHTML ?>
     </main>
 </div>
+<script src="<?= $link->asset('js/e-clothing.js') ?>" defer></script>
 </body>
 </html>
