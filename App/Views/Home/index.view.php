@@ -1,5 +1,7 @@
 <?php
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
+$isAdmin = $user->isLoggedIn() && $user->getRole() === 'admin';
 ?>
 <section class="empty-state" aria-labelledby="overview-title">
     <div class="empty-state-inner">
@@ -18,7 +20,9 @@
         <p>Spravujte produkty, ceny a skladové zásoby svojho obchodu na jednom mieste.</p>
         <div class="overview-actions">
             <a class="button button-primary" href="<?= $link->url('product.index') ?>">Zobraziť produkty</a>
-            <a class="button button-secondary" href="<?= $link->url('product.add') ?>">Pridať nový produkt</a>
+            <?php if ($isAdmin) : ?>
+                <a class="button button-secondary" href="<?= $link->url('product.add') ?>">Pridať nový produkt</a>
+            <?php endif; ?>
         </div>
     </div>
 </section>

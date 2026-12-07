@@ -1,8 +1,11 @@
 <?php
 /** @var \App\Models\Product[] $products */
 /** @var \App\Models\Category[] $categories */
+/** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
 $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$isAdmin = $user->isLoggedIn() && $user->getRole() === 'admin';
+$columnCount = $isAdmin ? 7 : 6;
 ?>
 <div class="crud-page">
     <div class="crud-heading">
@@ -11,7 +14,11 @@ $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOT
             <h1>Produkty</h1>
             <p class="page-description">Zoznam produktov uložených v databáze E-Clothing.</p>
         </div>
-        <a class="button button-primary" href="<?= $link->url('product.add') ?>">＋ Pridať produkt</a>
+        <?php if ($isAdmin) : ?>
+            <a class="button button-primary" href="<?= $link->url('product.add') ?>">＋ Pridať produkt</a>
+        <?php else : ?>
+            <span class="role-note">Režim iba na čítanie</span>
+        <?php endif; ?>
     </div>
 
     <section class="crud-card" aria-labelledby="product-list-title" data-product-catalog>
@@ -26,8 +33,10 @@ $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOT
             <div class="empty-table-state">
                 <div class="empty-table-icon">◇</div>
                 <h3>Zatiaľ tu nie sú žiadne produkty</h3>
-                <p>Pridajte prvý produkt a zobrazí sa v tomto zozname.</p>
-                <a class="button button-primary" href="<?= $link->url('product.add') ?>">Pridať prvý produkt</a>
+                <p><?= $isAdmin ? 'Pridajte prvý produkt a zobrazí sa v tomto zozname.' : 'Zatiaľ nie sú dostupné žiadne produkty.' ?></p>
+                <?php if ($isAdmin) : ?>
+                    <a class="button button-primary" href="<?= $link->url('product.add') ?>">Pridať prvý produkt</a>
+                <?php endif; ?>
             </div>
         <?php else : ?>
             <form class="product-filter-panel" data-product-filters role="search" aria-label="Filtrovanie a triedenie produktov">
@@ -90,7 +99,7 @@ $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOT
                         <th>Cena</th>
                         <th>Veľkosť / farba</th>
                         <th>Sklad</th>
-                        <th>Akcie</th>
+                        <?php if ($isAdmin) : ?><th>Akcie</th><?php endif; ?>
                     </tr>
                     </thead>
                     <tbody data-product-rows>
@@ -113,7 +122,11 @@ $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOT
                             </td>
                             <td data-label="Kategória">
                                 <?php if ($category !== null) : ?>
-                                    <a class="category-text-link" href="<?= $link->url('category.edit', ['id' => $category->getId()]) ?>"><?= $escape($category->getName()) ?></a>
+                                    <?php if ($isAdmin) : ?>
+                                        <a class="category-text-link" href="<?= $link->url('category.edit', ['id' => $category->getId()]) ?>"><?= $escape($category->getName()) ?></a>
+                                    <?php else : ?>
+                                        <?= $escape($category->getName()) ?>
+                                    <?php endif; ?>
                                 <?php else : ?>
                                     <span class="muted-text">Bez kategórie</span>
                                 <?php endif; ?>
@@ -121,19 +134,21 @@ $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOT
                             <td data-label="Cena"><strong><?= number_format((float)$product->getPrice(), 2, ',', ' ') ?> €</strong></td>
                             <td data-label="Veľkosť / farba"><?= $escape($product->getSize()) ?> · <?= $escape($product->getColor()) ?></td>
                             <td data-label="Sklad"><span class="stock-badge"><?= (int)$product->getStockQuantity() ?> ks</span></td>
-                            <td data-label="Akcie">
-                                <div class="row-actions">
-                                    <a class="button button-small button-secondary" href="<?= $link->url('product.edit', ['id' => $product->getId()]) ?>">Upraviť</a>
-                                    <form method="post" action="<?= $link->url('product.delete') ?>" class="inline-form">
-                                        <input type="hidden" name="id" value="<?= $product->getId() ?>">
-                                        <button class="button button-small button-danger" type="submit">Zmazať</button>
-                                    </form>
-                                </div>
-                            </td>
+                            <?php if ($isAdmin) : ?>
+                                <td data-label="Akcie">
+                                    <div class="row-actions">
+                                        <a class="button button-small button-secondary" href="<?= $link->url('product.edit', ['id' => $product->getId()]) ?>">Upraviť</a>
+                                        <form method="post" action="<?= $link->url('product.delete') ?>" class="inline-form">
+                                            <input type="hidden" name="id" value="<?= $product->getId() ?>">
+                                            <button class="button button-small button-danger" type="submit">Zmazať</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
                     <tr data-filter-empty hidden>
-                        <td colspan="7" class="filter-empty-cell">Zadaným filtrom nezodpovedá žiadny produkt.</td>
+                        <td colspan="<?= $columnCount ?>" class="filter-empty-cell">Zadaným filtrom nezodpovedá žiadny produkt.</td>
                     </tr>
                     </tbody>
                 </table>

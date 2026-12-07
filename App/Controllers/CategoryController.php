@@ -14,7 +14,20 @@ class CategoryController extends BaseController
 {
     public function authorize(Request $request, string $action): bool
     {
-        return true;
+        if (!$this->user->isLoggedIn()) {
+            return false;
+        }
+
+        $role = $this->user->getRole();
+
+        // All authenticated roles may view the catalogue.
+        if ($action === 'index') {
+            return in_array($role, ['admin', 'support', 'customer', 'visitor'], true);
+        }
+
+        // Only administrators may create, edit, save, or delete products.
+        return $role === 'admin'
+            && in_array($action, ['add', 'edit', 'save', 'delete'], true);
     }
 
     public function index(Request $request): Response

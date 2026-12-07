@@ -1,16 +1,22 @@
 <?php
 /** @var array<int, array{category: \App\Models\Category, products: array}> $categoryRows */
+/** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
 $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$isAdmin = $user->isLoggedIn() && $user->getRole() === 'admin';
 ?>
 <div class="crud-page">
     <div class="crud-heading">
         <div>
             <p class="eyebrow">SPRÁVA OBCHODU</p>
             <h1>Kategórie</h1>
-            <p class="page-description">Spravujte kategórie a produkty, ktoré do nich patria.</p>
+            <p class="page-description">Prehľad kategórií a produktov, ktoré do nich patria.</p>
         </div>
-        <a class="button button-primary" href="<?= $link->url('category.add') ?>">＋ Pridať kategóriu</a>
+        <?php if ($isAdmin) : ?>
+            <a class="button button-primary" href="<?= $link->url('category.add') ?>">＋ Pridať kategóriu</a>
+        <?php else : ?>
+            <span class="role-note">Režim iba na čítanie</span>
+        <?php endif; ?>
     </div>
 
     <section class="crud-card" aria-labelledby="category-list-title">
@@ -25,8 +31,10 @@ $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOT
             <div class="empty-table-state">
                 <div class="empty-table-icon">▦</div>
                 <h3>Zatiaľ tu nie sú žiadne kategórie</h3>
-                <p>Vytvorte kategóriu a priraďte k nej existujúce produkty.</p>
-                <a class="button button-primary" href="<?= $link->url('category.add') ?>">Pridať prvú kategóriu</a>
+                <p>V databáze zatiaľ nie sú vytvorené kategórie.</p>
+                <?php if ($isAdmin) : ?>
+                    <a class="button button-primary" href="<?= $link->url('category.add') ?>">Pridať prvú kategóriu</a>
+                <?php endif; ?>
             </div>
         <?php else : ?>
             <div class="table-responsive">
@@ -37,7 +45,7 @@ $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOT
                         <th>Kategória</th>
                         <th>Popis</th>
                         <th>Prepojené produkty</th>
-                        <th>Akcie</th>
+                        <?php if ($isAdmin) : ?><th>Akcie</th><?php endif; ?>
                     </tr>
                     </thead>
                     <tbody>
@@ -53,20 +61,26 @@ $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOT
                                         <span class="muted-text">Žiadne produkty</span>
                                     <?php else : ?>
                                         <?php foreach ($products as $product) : ?>
-                                            <a class="linked-product-chip" href="<?= $link->url('product.edit', ['id' => $product->getId()]) ?>"><?= $escape($product->getName()) ?></a>
+                                            <?php if ($isAdmin) : ?>
+                                                <a class="linked-product-chip" href="<?= $link->url('product.edit', ['id' => $product->getId()]) ?>"><?= $escape($product->getName()) ?></a>
+                                            <?php else : ?>
+                                                <span class="linked-product-chip"><?= $escape($product->getName()) ?></span>
+                                            <?php endif; ?>
                                         <?php endforeach; ?>
                                     <?php endif; ?>
                                 </div>
                             </td>
-                            <td data-label="Akcie">
-                                <div class="row-actions">
-                                    <a class="button button-small button-secondary" href="<?= $link->url('category.edit', ['id' => $category->getId()]) ?>">Upraviť</a>
-                                    <form method="post" action="<?= $link->url('category.delete') ?>" class="inline-form">
-                                        <input type="hidden" name="id" value="<?= (int)$category->getId() ?>">
-                                        <button class="button button-small button-danger" type="submit">Zmazať</button>
-                                    </form>
-                                </div>
-                            </td>
+                            <?php if ($isAdmin) : ?>
+                                <td data-label="Akcie">
+                                    <div class="row-actions">
+                                        <a class="button button-small button-secondary" href="<?= $link->url('category.edit', ['id' => $category->getId()]) ?>">Upraviť</a>
+                                        <form method="post" action="<?= $link->url('category.delete') ?>" class="inline-form">
+                                            <input type="hidden" name="id" value="<?= (int)$category->getId() ?>">
+                                            <button class="button button-small button-danger" type="submit">Zmazať</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

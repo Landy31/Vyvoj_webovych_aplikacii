@@ -11,7 +11,16 @@ class HomeController extends BaseController
 {
     public function authorize(Request $request, string $action): bool
     {
-        return true;
+        if (!$this->user->isLoggedIn()) {
+            return false;
+        }
+
+        if ($action === 'index') {
+            return in_array($this->user->getRole(), ['admin', 'support', 'customer', 'visitor'], true);
+        }
+
+        // Legacy shortcut to the product form is administrator-only.
+        return $action === 'addProduct' && $this->user->getRole() === 'admin';
     }
 
     public function index(Request $request): Response
@@ -19,7 +28,7 @@ class HomeController extends BaseController
         return $this->html();
     }
 
-    /** Keep the previous URL working, but send users to the real product form. */
+    /** Keep the previous URL working, but send administrators to the product form. */
     public function addProduct(Request $request): Response
     {
         return $this->redirect($this->url('product.add'));

@@ -103,6 +103,19 @@ class Session
     }
 
     /**
+     * Regenerates the session identifier after successful authentication.
+     * This prevents session-fixation attacks.
+     */
+    public function regenerateId(): bool
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return false;
+        }
+
+        return session_regenerate_id(true);
+    }
+
+    /**
      * Destroys the current session.
      *
      * This method unsets all session variables, deletes the session cookie (if it exists), and then destroys
